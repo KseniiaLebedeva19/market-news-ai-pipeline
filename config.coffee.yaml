@@ -1,0 +1,108 @@
+monitor:
+  report_title: "Weekly Global Coffee Market Brief"
+  product_category: "Global Coffee Supply Chain, Green Coffee Futures & Roaster Markets"
+  lookback_days: 7
+  output_language: "English"
+  group_by: "country" # Options: "country", "theme", "country_then_theme"
+  max_articles_to_extract: 150
+
+countries:
+  - code: "BR"
+    name: "Brazil"
+    language: "pt"
+    gdelt_source_country: "BR"
+  - code: "VN"
+    name: "Vietnam"
+    language: "vi"
+    gdelt_source_country: "VM"
+  - code: "CO"
+    name: "Colombia"
+    language: "es"
+    gdelt_source_country: "CO"
+  - code: "ID"
+    name: "Indonesia"
+    language: "id"
+    gdelt_source_country: "ID"
+  - code: "ET"
+    name: "Ethiopia"
+    language: "en"
+    gdelt_source_country: "ET"
+  - code: "HN"
+    name: "Honduras"
+    language: "es"
+    gdelt_source_country: "HO"
+  - code: "UG"
+    name: "Uganda"
+    language: "en"
+    gdelt_source_country: "UG"
+  - code: "IN"
+    name: "India"
+    language: "en"
+    gdelt_source_country: "IN"
+  - code: "US"
+    name: "United States"
+    language: "en"
+    gdelt_source_country: "US"
+  - code: "DE"
+    name: "Germany"
+    language: "de"
+    gdelt_source_country: "GM"
+
+search:
+  keywords:
+    - "arabica"
+    - "robusta"
+    - "coffee prices"
+    - "coffee harvest"
+  exclude_keywords:
+    - "recipe"
+    - "horoscope"
+    - "coffee table"
+    - "sponsored"
+
+relevance_criteria:
+  include_themes:
+    - "Harvest, Weather & Crop Supply"
+    - "Futures, Pricing & Retail Inflation"
+    - "Trade, Tariffs & EUDR Regulation"
+    - "Roasters, M&A & Corporate Strategy"
+  exclude_rules:
+    - "Home brewing recipes, café reviews, lifestyle pieces, or coffee maker buying guides"
+    - "Local single-store café openings without broader market or supply-chain relevance"
+    - "Routine daily futures price ticks without underlying supply, weather, policy, or corporate catalysts"
+
+sources:
+  google_news_rss:
+    enabled: true
+  rss_feeds:
+    - name: "Daily Coffee News"
+      url: "https://dailycoffeenews.com/feed/"
+      country: "GLOBAL"
+    - name: "Comunicaffe International"
+      url: "https://www.comunicaffe.com/feed/"
+      country: "GLOBAL"
+    - name: "Perfect Daily Grind"
+      url: "https://perfectdailygrind.com/feed/"
+      country: "GLOBAL"
+  gdelt:
+    enabled: false # Disabled for fast 10-country runs; enable for unattended weekly cron runs
+    max_records_per_query: 50
+    request_delay_seconds: 5.0
+  gnews:
+    enabled: false
+
+llm:
+  model: "deepseek-flash"
+  base_url: "https://api.deepseek.com"
+  pass1_thinking: false
+  pass2_thinking: false
+  pass1_batch_size: 10
+  max_article_chars: 4000
+  request_timeout_seconds: 60
+  max_retries: 3
+
+pdf:
+  output_dir: "./output"
+  filename_pattern: "coffee_market_brief_{date}.pdf"
+  target_pages: 2
+  generate_empty_report: true
