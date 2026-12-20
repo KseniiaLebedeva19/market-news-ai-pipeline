@@ -1,0 +1,11 @@
+.env
+deepseek_key.txt
+output/
+logs/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/

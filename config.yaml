@@ -1,0 +1,66 @@
+monitor:
+  report_title: "Weekly Market News Brief"
+  product_category: "Consumer Energy Storage & Home Batteries"
+  lookback_days: 7
+  output_language: "English"
+  group_by: "country" # Options: "country", "theme", "country_then_theme"
+  max_articles_to_extract: 150
+
+countries:
+  - code: "GB"
+    name: "United Kingdom"
+    language: "en"
+    gdelt_source_country: "UK"
+  - code: "DE"
+    name: "Germany"
+    language: "de"
+    gdelt_source_country: "GM"
+
+search:
+  keywords:
+    - "home battery"
+    - "residential energy storage"
+    - "solar storage subsidy"
+  exclude_keywords:
+    - "stock tip"
+    - "sponsored"
+
+relevance_criteria:
+  include_themes:
+    - "Regulation & Subsidies"
+    - "Competitor Launches & Pricing"
+    - "M&A & Partnerships"
+    - "Supply Chain & Tariffs"
+  exclude_rules:
+    - "Generic consumer buying guides or product reviews"
+    - "Routine daily stock price fluctuations without underlying business news"
+
+sources:
+  google_news_rss:
+    enabled: true
+  rss_feeds:
+    - name: "Energy Storage News"
+      url: "https://www.energy-storage.news/feed/"
+      country: "GLOBAL"
+  gdelt:
+    enabled: true
+    max_records_per_query: 75
+    request_delay_seconds: 5.0
+  gnews:
+    enabled: false # Set true only if GNEWS_API_KEY is configured and use is compliant with plan
+
+llm:
+  model: "deepseek-flash"
+  base_url: "https://api.deepseek.com"
+  pass1_thinking: false       # Disabled for lowest cost & latency
+  pass2_thinking: false       # Set true (reasoning_effort: "low") if deeper synthesis is desired
+  pass1_batch_size: 10        # Articles evaluated per API call
+  max_article_chars: 4000     # Truncate extracted body text to cap input tokens
+  request_timeout_seconds: 60
+  max_retries: 3
+
+pdf:
+  output_dir: "./output"
+  filename_pattern: "market_brief_{date}.pdf"
+  target_pages: 2
+  generate_empty_report: true # Still emit a brief noting "No material events" when 0 pass
