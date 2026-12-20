@@ -44,6 +44,14 @@ class LlmFatalError(NewsMonitorError):
     exit_code = EXIT_PIPELINE_ERROR
 
 
+class LlmTransientError(LlmFatalError):
+    """Raised when retryable LLM failures exhaust the retry budget."""
+
+
+class LlmResponseValidationError(LlmFatalError):
+    """Raised when an LLM response remains invalid after a single retry."""
+
+
 class PdfWriteError(NewsMonitorError):
     """Raised when PDF rendering or writing fails."""
 
