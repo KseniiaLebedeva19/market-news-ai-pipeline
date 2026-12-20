@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ brief.report_title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm;
+      @bottom-left {
+        content: "{{ brief.articles_scanned }} articles scanned · {{ brief.relevant_events }} relevant events";
+        font-family: "Liberation Sans", "DejaVu Sans", "Noto Sans", sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        padding-top: 2mm;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Liberation Sans", "DejaVu Sans", "Noto Sans", sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        padding-top: 2mm;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", "Noto Sans", sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.36;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    a {
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+
+    .header {
+      display: table;
+      width: 100%;
+      background: #0f2744;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+
+    .header-main,
+    .header-meta {
+      display: table-cell;
+      vertical-align: top;
+    }
+
+    .header-main {
+      width: 56%;
+      padding-right: 12px;
+    }
+
+    .header-meta {
+      width: 44%;
+      font-size: 7.9pt;
+      line-height: 1.4;
+      color: #dbe6f3;
+      border-left: 1px solid #3b5a7d;
+      padding-left: 11px;
+    }
+
+    .eyebrow {
+      font-size: 7.4pt;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #9fc3e8;
+      margin-bottom: 3px;
+    }
+
+    h1 {
+      font-size: 16.5pt;
+      line-height: 1.15;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .meta-row {
+      margin: 0 0 1.5px 0;
+    }
+
+    .meta-label {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: 10.5pt;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #0f2744;
+      margin: 0 0 5px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .highlights {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f2744;
+      border-radius: 3px;
+      padding: 8px 11px 7px 11px;
+      margin-bottom: 9px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlights ul,
+    .watch-items ul {
+      margin: 0;
+      padding-left: 15px;
+    }
+
+    .highlights li {
+      margin: 0 0 3px 0;
+      font-size: 8.9pt;
+      line-height: 1.34;
+    }
+
+    .highlights li:last-child,
+    .watch-items li:last-child {
+      margin-bottom: 0;
+    }
+
+    .news-section {
+      margin-bottom: 7px;
+    }
+
+    .section-title {
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 2px;
+      margin-top: 4px;
+    }
+
+    .news-item {
+      border-left: 2.5px solid #cbd5e1;
+      padding: 0 0 0 8px;
+      margin: 0 0 7px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .news-item:last-child {
+      margin-bottom: 1px;
+    }
+
+    .item-heading {
+      margin-bottom: 2px;
+    }
+
+    .headline {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-right: 6px;
+    }
+
+    .theme-badge {
+      display: inline-block;
+      font-size: 6.9pt;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #1e3a5f;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+      padding: 0.5px 4px;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+
+    .summary {
+      margin: 1px 0 2px 0;
+      text-align: left;
+      orphans: 2;
+      widows: 2;
+    }
+
+    .citations {
+      font-size: 7.7pt;
+      line-height: 1.3;
+      color: #475569;
+    }
+
+    .citations-label {
+      font-weight: 700;
+      color: #64748b;
+      margin-right: 3px;
+    }
+
+    .citation-sep {
+      color: #94a3b8;
+    }
+
+    .watch-items {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #334155;
+      border-radius: 3px;
+      padding: 8px 11px 7px 11px;
+      margin-top: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .watch-items li {
+      margin: 0 0 3px 0;
+      font-size: 8.7pt;
+    }
+
+    .empty-state {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #0f2744;
+      border-radius: 4px;
+      background: #f8fafc;
+      padding: 22px 20px 20px 20px;
+      margin-top: 14px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .empty-state h2 {
+      font-size: 19pt;
+      color: #0f2744;
+      margin: 0 0 10px 0;
+    }
+
+    .empty-lead {
+      font-size: 10pt;
+      line-height: 1.45;
+      margin: 0 auto 13px auto;
+      max-width: 145mm;
+      color: #334155;
+    }
+
+    .empty-stats {
+      display: table;
+      margin: 0 auto 13px auto;
+      border-collapse: separate;
+      border-spacing: 10px 0;
+    }
+
+    .empty-stat {
+      display: table-cell;
+      min-width: 42mm;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      background: #ffffff;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .empty-stat-value {
+      display: block;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #0f2744;
+      line-height: 1.2;
+    }
+
+    .empty-stat-label {
+      display: block;
+      font-size: 7.6pt;
+      letter-spacing: 0.02em;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .empty-note {
+      font-size: 8.7pt;
+      color: #475569;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-main">
+      <div class="eyebrow">{{ brief.product_category }}</div>
+      <h1>{{ brief.report_title }}</h1>
+    </div>
+    <div class="header-meta">
+      <div class="meta-row"><span class="meta-label">Countries:</span> {{ brief.countries | join(", ") }}</div>
+      <div class="meta-row"><span class="meta-label">Period:</span> {{ brief.period_label }}</div>
+      <div class="meta-row"><span class="meta-label">Generated</span> {{ generated_at_label }}</div>
+    </div>
+  </header>
+
+  {% if brief.is_empty %}
+  <main class="empty-state">
+    <h2>No Material Events Detected</h2>
+    <p class="empty-lead">
+      No relevant market events were identified for
+      <strong>{{ brief.product_category }}</strong>
+      across <strong>{{ brief.countries | join(", ") }}</strong>
+      during <strong>{{ brief.period_label }}</strong>.
+    </p>
+    <div class="empty-stats">
+      <div class="empty-stat">
+        <span class="empty-stat-value">{{ brief.articles_scanned }}</span>
+        <span class="empty-stat-label">Candidate articles scanned</span>
+      </div>
+      <div class="empty-stat">
+        <span class="empty-stat-value">{{ brief.relevant_events }}</span>
+        <span class="empty-stat-label">Relevant events</span>
+      </div>
+    </div>
+    <p class="empty-note">
+      The monitoring run completed normally and found no developments meeting the configured
+      relevance criteria. No further action is required for this reporting period.
+    </p>
+  </main>
+  {% else %}
+  <main>
+    {% if brief.executive_highlights %}
+    <section class="highlights">
+      <h2>Executive Highlights</h2>
+      <ul>
+        {% for highlight in brief.executive_highlights %}
+        <li>{{ highlight }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% for section in brief.sections %}
+    <section class="news-section">
+      <h2 class="section-title">{{ section.group_title }}</h2>
+      {% for item in section.items %}
+      <article class="news-item">
+        <div class="item-heading">
+          <span class="headline">{{ item.headline }}</span><span class="theme-badge">{{ item.theme }}</span>
+        </div>
+        <p class="summary">{{ item.summary }}</p>
+        {% if item.citations %}
+        <div class="citations">
+          <span class="citations-label">Sources:</span>
+          {% for citation in item.citations %}{% if is_safe_citation_url(citation.url) %}<a href="{{ citation.url }}">{{ citation.source_name }} ({{ citation.date_label }})</a>{% else %}<span class="citation-text">{{ citation.source_name }} ({{ citation.date_label }})</span>{% endif %}{% if not loop.last %}<span class="citation-sep"> · </span>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    {% if brief.watch_items %}
+    <section class="watch-items">
+      <h2>Watch Items</h2>
+      <ul>
+        {% for watch_item in brief.watch_items %}
+        <li>{{ watch_item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+  {% endif %}
+</body>
+</html>
